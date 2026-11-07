@@ -4,7 +4,7 @@
  * Uses HttpOnly cookie authentication.
  */
 
-const API_BASE_URL = "http://localhost:9090";
+const API_BASE_URL = "https://salessavvy-backened.onrender.com";
 
 async function request(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
