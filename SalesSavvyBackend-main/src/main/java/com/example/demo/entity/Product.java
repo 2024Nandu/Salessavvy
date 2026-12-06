@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "products")
 public class Product {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer productId;
@@ -28,11 +29,23 @@ public class Product {
     @JoinColumn(name = "category_id")
     private Category category;
 
-    @Column(nullable = false, columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(nullable = false, columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 
     // Getters and Setters
     public Integer getProductId() {
@@ -98,35 +111,30 @@ public class Product {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-    
+
     public Product() {
-		// TODO Auto-generated constructor stub
-	}
+    }
 
-	public Product(Integer productId, String name, String description, BigDecimal price, Integer stock,
-			Category category, LocalDateTime createdAt, LocalDateTime updatedAt) {
-		super();
-		this.productId = productId;
-		this.name = name;
-		this.description = description;
-		this.price = price;
-		this.stock = stock;
-		this.category = category;
-		this.createdAt = createdAt;
-		this.updatedAt = updatedAt;
-	}
+    public Product(Integer productId, String name, String description, BigDecimal price, Integer stock,
+                   Category category, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.productId = productId;
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.stock = stock;
+        this.category = category;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
 
-	public Product(String name, String description, BigDecimal price, Integer stock, Category category,
-			LocalDateTime createdAt, LocalDateTime updatedAt) {
-		super();
-		this.name = name;
-		this.description = description;
-		this.price = price;
-		this.stock = stock;
-		this.category = category;
-		this.createdAt = createdAt;
-		this.updatedAt = updatedAt;
-	}
-    
-    
+    public Product(String name, String description, BigDecimal price, Integer stock, Category category,
+                   LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.stock = stock;
+        this.category = category;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
 }

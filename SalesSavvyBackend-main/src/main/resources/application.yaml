@@ -1,0 +1,51 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: salessavvy
+  datasource:
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5432/salessavvy}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      initialization-fail-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: update
+  security:
+    enabled: false
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+  web:
+    cors:
+      allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN:http://localhost:5174}
+      allowed-origins: ${CORS_ALLOWED_ORIGIN:http://localhost:5174}
+      allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+      allowed-headers: Content-Type,Authorization
+      exposed-headers: "*"
+      max-age: 36000
+      allow-credentials: true
+
+server:
+  port: ${PORT:9090}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 3600000
+
+razorpay:
+  key_id: ${RAZORPAY_KEY_ID}
+  key_secret: ${RAZORPAY_KEY_SECRET}
+
+groq:
+  base-url: https://api.groq.com/openai/v1
+  api-key: ${GROQ_API_KEY}
+  model: openai/gpt-oss-120b
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    com.zaxxer.hikari: INFO
+    org.springframework.boot.context.config: INFO
