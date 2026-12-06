@@ -1,10 +1,11 @@
 
 /*
- * SalesSavvy Unified API Client
- * Uses HttpOnly cookie authentication.
- */
+* SalesSavvy Unified API Client
+* Uses HttpOnly cookie authentication.
+*/
 
-const API_BASE_URL = "https://salessavvy-backened.onrender.com";
+const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:9090";
 
 async function request(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
