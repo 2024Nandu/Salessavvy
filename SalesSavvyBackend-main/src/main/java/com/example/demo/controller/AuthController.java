@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -26,6 +27,10 @@ public class AuthController {
 
     private final AuthService authService;
 
+    // Read from Render environment variables, fallback to null for localhost
+    @Value("${COOKIE_DOMAIN:#{null}}")
+    private String cookieDomain;
+
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
@@ -36,16 +41,21 @@ public class AuthController {
             User user = authService.authenticate(loginRequest.getUsername(), loginRequest.getPassword());
             String token = authService.generateToken(user);
 
-            // ✅ Correct way to set a cross-domain cookie in Spring Boot 3
-            ResponseCookie cookie = ResponseCookie.from("authToken", token)
+            // ✅ Build the cross-domain cookie
+            ResponseCookie.ResponseCookieBuilder cookieBuilder = ResponseCookie.from("authToken", token)
                     .httpOnly(true)
                     .secure(true)           // MUST be true for SameSite=None
                     .sameSite("None")       // MUST be None for Vercel -> Render
                     .path("/")
-                    .maxAge(Duration.ofDays(1))
-                    .build();
+                    .maxAge(Duration.ofDays(1));
 
-            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+            // Only set the domain if it is provided (Production).
+            // If null (Localhost), it will automatically default to localhost.
+            if (cookieDomain != null && !cookieDomain.isEmpty()) {
+                cookieBuilder.domain(cookieDomain);
+            }
+
+            response.addHeader(HttpHeaders.SET_COOKIE, cookieBuilder.build().toString());
 
             Map<String, Object> responseBody = new HashMap<>();
             responseBody.put("message", "Login successful");
@@ -68,15 +78,18 @@ public class AuthController {
             }
 
             // ✅ Delete the cookie
-            ResponseCookie cookie = ResponseCookie.from("authToken", "")
+            ResponseCookie.ResponseCookieBuilder cookieBuilder = ResponseCookie.from("authToken", "")
                     .httpOnly(true)
                     .secure(true)
                     .sameSite("None")
                     .path("/")
-                    .maxAge(0) // Expire immediately
-                    .build();
+                    .maxAge(0); // Expire immediately
 
-            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+            if (cookieDomain != null && !cookieDomain.isEmpty()) {
+                cookieBuilder.domain(cookieDomain);
+            }
+
+            response.addHeader(HttpHeaders.SET_COOKIE, cookieBuilder.build().toString());
 
             Map<String, String> responseBody = new HashMap<>();
             responseBody.put("message", "Logout successful");
