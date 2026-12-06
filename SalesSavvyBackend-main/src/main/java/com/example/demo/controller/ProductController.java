@@ -1,4 +1,3 @@
-
 package com.example.demo.controller;
 
 import com.example.demo.entity.Product;
@@ -17,14 +16,6 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@CrossOrigin(
-        origins = {
-                "http://localhost:5173",
-                "http://localhost:5174",
-                "http://localhost:5175"
-        },
-        allowCredentials = "true"
-)
 @RequestMapping("/api/products")
 public class ProductController {
 
@@ -37,27 +28,19 @@ public class ProductController {
             HttpServletRequest request) {
 
         try {
-            // Get the authenticated user from the authentication filter
-            User authenticatedUser =
-                    (User) request.getAttribute("authenticatedUser");
-
-            if (authenticatedUser == null) {
-                return ResponseEntity.status(401)
-                        .body(Map.of("error", "Unauthorized access"));
-            }
-
             // Fetch products, optionally filtered by category
-            List<Product> products =
-                    productService.getProductsByCategory(category);
+            List<Product> products = productService.getProductsByCategory(category);
 
             Map<String, Object> response = new HashMap<>();
 
-            // Add authenticated user information
-            Map<String, String> userInfo = new HashMap<>();
-            userInfo.put("name", authenticatedUser.getUsername());
-            userInfo.put("role", authenticatedUser.getRole().name());
-
-            response.put("user", userInfo);
+            // If a user is logged in, add their info. If not, skip it (guest access).
+            User authenticatedUser = (User) request.getAttribute("authenticatedUser");
+            if (authenticatedUser != null) {
+                Map<String, String> userInfo = new HashMap<>();
+                userInfo.put("name", authenticatedUser.getUsername());
+                userInfo.put("role", authenticatedUser.getRole().name());
+                response.put("user", userInfo);
+            }
 
             // Add product details
             List<Map<String, Object>> productList = new ArrayList<>();
@@ -72,9 +55,7 @@ public class ProductController {
                 productDetails.put("stock", product.getStock());
 
                 // Fetch images associated with this product
-                List<String> images =
-                        productService.getProductImages(product.getProductId());
-
+                List<String> images = productService.getProductImages(product.getProductId());
                 productDetails.put("images", images);
 
                 productList.add(productDetails);
