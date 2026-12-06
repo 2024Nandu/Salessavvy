@@ -26,6 +26,9 @@ const CATEGORIES = [
   'Accessories'
 ];
 
+// Retrieve backend URL for error message display
+const BACKEND_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9090';
+
 export default function CustomerStore({ searchTerm, setSearchTerm, onOpenAuth }) {
   const { isAuthenticated, isCustomer } = useAuth();
   const [products, setProducts] = useState([]);
@@ -39,7 +42,6 @@ export default function CustomerStore({ searchTerm, setSearchTerm, onOpenAuth })
     setError(null);
     try {
       const data = await api.products.getAll(cat === 'All' ? null : cat);
-      // data format: { user: { name, role }, products: [...] }
       if (data && data.products) {
         setProducts(data.products);
       } else if (Array.isArray(data)) {
@@ -49,7 +51,6 @@ export default function CustomerStore({ searchTerm, setSearchTerm, onOpenAuth })
       }
     } catch (err) {
       console.error('Error fetching products:', err);
-      // Note: Backend ProductController requires authenticated customer
       if (err.status === 401 || err.status === 403) {
         setError('unauthorized');
       } else {
@@ -64,7 +65,6 @@ export default function CustomerStore({ searchTerm, setSearchTerm, onOpenAuth })
     fetchProducts(selectedCategory);
   }, [selectedCategory, isAuthenticated]);
 
-  // Client-side search filtering
   const filteredProducts = products.filter((p) => {
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
@@ -187,7 +187,7 @@ export default function CustomerStore({ searchTerm, setSearchTerm, onOpenAuth })
             <ServerOff className="w-12 h-12 text-rose-400 mx-auto mb-3" />
             <h4 className="font-bold text-rose-300 text-base">Backend Connection Notice</h4>
             <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-              {error}. Ensure your Spring Boot backend is active on <code className="text-rose-300 bg-rose-950/60 px-1 py-0.5 rounded">http://localhost:9090</code>.
+              {error}. Ensure your Spring Boot backend is active on <code className="text-rose-300 bg-rose-950/60 px-1 py-0.5 rounded">{BACKEND_URL}</code>.
             </p>
             <button
               onClick={() => fetchProducts(selectedCategory)}

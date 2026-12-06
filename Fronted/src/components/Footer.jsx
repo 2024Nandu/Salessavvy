@@ -2,6 +2,14 @@ import React from 'react';
 import { ShoppingBag, ShieldCheck, Heart, Zap, Terminal } from 'lucide-react';
 
 export default function Footer({ onSwitchToAdmin, isAdmin }) {
+  // Get dynamic URLs
+  const backendUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9090';
+  const frontendUrl = window.location.host;
+
+  // Strip 'https://' or 'http://' for cleaner display
+  const cleanBackend = backendUrl.replace(/^https?:\/\//, '');
+  const cleanFrontend = frontendUrl.replace(/^https?:\/\//, '');
+
   return (
     <footer className="border-t border-slate-900 bg-slate-950/80 text-slate-400 text-xs py-12 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -22,18 +30,18 @@ export default function Footer({ onSwitchToAdmin, isAdmin }) {
           <div className="flex flex-wrap items-center gap-3 p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80">
             <div className="flex items-center gap-1.5 text-slate-300">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-semibold text-slate-200">Backend Port:</span>
+              <span className="font-semibold text-slate-200">Backend:</span>
               <code className="bg-slate-950 px-1.5 py-0.5 rounded text-blue-400 border border-slate-800">
-                localhost:9090
+                {cleanBackend}
               </code>
             </div>
 
             <div className="text-slate-600">|</div>
 
             <div className="flex items-center gap-1.5 text-slate-300">
-              <span className="font-semibold text-slate-200">Frontend Port:</span>
+              <span className="font-semibold text-slate-200">Frontend:</span>
               <code className="bg-slate-950 px-1.5 py-0.5 rounded text-indigo-400 border border-slate-800">
-                localhost:5174
+                {cleanFrontend}
               </code>
             </div>
 
